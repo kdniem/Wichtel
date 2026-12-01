@@ -96,6 +96,7 @@ export function MorePage() {
         <button className="btn ghost">PIN ändern</button>
       </form>
       {err && <p className="err" role="alert">{err}</p>}
+      <button className="btn ghost" onClick={() => nav(`/hallo?weiter=${encodeURIComponent(`/f/${slug}/mehr`)}`)}>So funktioniert’s</button>
       <button className="btn ghost" onClick={() => { logout(); nav(`/f/${slug}`); }}>Abmelden</button>
     </div>
   );

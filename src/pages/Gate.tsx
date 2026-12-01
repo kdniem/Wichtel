@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { isOnboarded } from '../lib/onboarding';
 import { api, ApiError, type Family, type Overview } from '../lib/api';
 import { clearSession, loadSession, saveSession } from '../lib/session';
 import { SessionCtx } from '../ctx';
@@ -93,6 +94,7 @@ export function Gate() {
 
   if (!session) return <Login slug={slug} onDone={() => setSession(loadSession(slug))} />;
   if (!ov) return <div className="shell"><div className="page"><div className="loading">Lade …</div></div></div>;
+  if (!isOnboarded()) return <Navigate to={`/hallo?weiter=${encodeURIComponent(pathname)}`} replace />;
   const days = daysUntil(ov.family.exchange_date);
   return (
     <SessionCtx.Provider value={{ slug, token: session.token, ov, refresh, logout, toast }}>
