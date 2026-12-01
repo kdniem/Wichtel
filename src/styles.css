@@ -73,3 +73,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .loading{display:grid;place-items:center;min-height:50vh;color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;z-index:9}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.bulb{animation:twinkle 1.8s ease-in-out infinite}
+@keyframes snowfall{from{transform:translateY(0)}to{transform:translateY(300px)}}
+.flake{animation:snowfall 8s linear infinite;pointer-events:none}

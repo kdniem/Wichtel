@@ -11,10 +11,17 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'content-type': 'application/json' } });
 
+// Weihnachtssaison: 1. Dezember bis 6. Januar
+const christmas = (d = new Date()) => d.getUTCMonth() === 11 || (d.getUTCMonth() === 0 && d.getUTCDate() <= 6);
+
 const PROMPT = (color: string) =>
   `Turn the person in this photo into a minimal "big head" character: oversized round head, tiny simple body, ` +
   `flat soft-shaded geometric style, muted pastel palette, calm friendly look. Keep the person's hairstyle, hair colour, ` +
-  `skin tone, glasses, beard and facial features clearly recognisable. Cosy sweater in the colour ${color}. ` +
+  `skin tone, glasses, beard and facial features clearly recognisable. ` +
+  (christmas()
+    ? `Christmas theme: the character wears a small red Santa hat with a white brim and pompom (hair still visible below it) ` +
+      `and a cosy knitted Christmas sweater in the colour ${color} with a simple white snowflake pattern. `
+    : `Cosy sweater in the colour ${color}. `) +
   `Full body, facing the viewer, small friendly smile, transparent background, no text, no frame.`;
 
 const isImage = (b: Uint8Array) =>
