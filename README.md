@@ -26,7 +26,7 @@ npm run dev
 
 1. Supabase-Projekt anlegen, Migrationen `0001` bis `0003` ausführen.
 2. Edge Functions deployen (`supabase functions deploy generate-avatar link-preview --no-verify-jwt`).
-3. OpenAI-Key als Secret setzen: `supabase secrets set OPENAI_API_KEY=...` (optional `OPENAI_IMAGE_MODEL`). Ohne Key zeigt die App eine Platzhalterfigur und eine freundliche Fehlermeldung.
+3. KI-Avatare sind standardmäßig aus (Foto-Upload im Frontend ausgeblendet). Zum Einschalten `VITE_AVATARS=on` im Build setzen und den OpenAI-Key als Secret setzen: `supabase secrets set OPENAI_API_KEY=...` (optional `OPENAI_IMAGE_MODEL`). Ohne Key zeigt die App eine Platzhalterfigur und eine freundliche Fehlermeldung.
 4. GitHub Pages: Settings, Pages, Source „GitHub Actions“. Der Workflow baut bei jedem Push auf `main`.
 
 Der Publishable Key in `.env.production` ist für den Browser gedacht (er steht ohnehin im ausgelieferten JavaScript). Niemals ins Repo gehören der OpenAI-Key, der `service_role`-Key und das Datenbank-Passwort.
