@@ -5,6 +5,7 @@ import { api, ApiError, type Reservation } from '../lib/api';
 import { useSession } from '../ctx';
 import { formatPrice, hostOf, parsePrice } from '../lib/util';
 import { MiniFigure } from '../components/Stage';
+import { WishIcon } from '../components/WishIcon';
 
 function shareUrl(slug: string) { return `${location.origin}${location.pathname}#/f/${slug}`; }
 
@@ -52,7 +53,7 @@ export function MorePage() {
         <div className="card">
           {res.map((r) => (
             <div key={r.wish_id} className="row" style={{ padding: '6px 0', justifyContent: 'space-between' }}>
-              <span><b>{r.title}</b><br /><span className="hint">für {r.for_name}{r.url ? ` · ${hostOf(r.url)}` : ''}</span></span>
+              <span className="row"><WishIcon title={r.title} size={36} /><span><b>{r.title}</b><br /><span className="hint">für {r.for_name}{r.url ? ` · ${hostOf(r.url)}` : ''}</span></span></span>
               <span className="price">{formatPrice(r.price_cents)}</span>
             </div>
           ))}

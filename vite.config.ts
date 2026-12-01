@@ -9,7 +9,7 @@ function csp(supabaseUrl: string): Plugin {
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
-    "img-src 'self' data: https:",
+    `img-src 'self' data: ${supabaseUrl}`,
     `connect-src 'self' ${supabaseUrl}`,
     "object-src 'none'",
     "base-uri 'self'",

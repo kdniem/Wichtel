@@ -4,6 +4,7 @@ import { api, ApiError, type Wish } from '../lib/api';
 import { useSession } from '../ctx';
 import { formatPrice, hostOf, normalizeUrl, parsePrice } from '../lib/util';
 import { canSeeWishes } from '../lib/visibility';
+import { WishIcon } from '../components/WishIcon';
 
 const emptyForm = { id: '', title: '', price: '', url: '', note: '', image: '', priority: 2 };
 
@@ -13,7 +14,7 @@ function WishForm({ token, initial, onSave, onCancel }: { token: string; initial
   const preview = async () => {
     const u = normalizeUrl(f.url); if (!u) return;
     const p = await api.linkPreview(token, u);
-    if (p) setF((cur) => ({ ...cur, url: u, title: cur.title || p.title || '', image: cur.image || p.image || '', price: cur.price || (p.price != null ? String(p.price).replace('.', ',') : '') }));
+    if (p) setF((cur) => ({ ...cur, url: u, title: cur.title || p.title || '', price: cur.price || (p.price != null ? String(p.price).replace('.', ',') : '') }));
   };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr('');
@@ -21,9 +22,11 @@ function WishForm({ token, initial, onSave, onCancel }: { token: string; initial
   };
   return (
     <form className="card" onSubmit={submit}>
+      <div className="field"><label htmlFor="wt">Name des Wunsches</label>
+        <div className="row"><WishIcon title={f.title} /><input id="wt" required maxLength={120} value={f.title} onChange={set('title')} placeholder="z. B. Kopfhörer" autoFocus /></div>
+        <span className="hint">Das Symbol ergibt sich aus dem Namen.</span></div>
       <div className="field"><label htmlFor="wu">Link (optional)</label><input id="wu" inputMode="url" value={f.url} onChange={set('url')} onBlur={() => void preview()} placeholder="https://…" autoCapitalize="none" /></div>
-      <div className="field"><label htmlFor="wt">Was wünschst du dir?</label><input id="wt" required maxLength={120} value={f.title} onChange={set('title')} /></div>
-      <div className="field"><label htmlFor="wp">Preis in € (optional)</label><input id="wp" inputMode="decimal" value={f.price} onChange={set('price')} /></div>
+      <div className="field"><label htmlFor="wp">Preis in € (optional)</label><input id="wp" inputMode="decimal" value={f.price} onChange={set('price')} placeholder="z. B. 29,90" /></div>
       <div className="field"><label htmlFor="wn">Notiz (Größe, Farbe …)</label><input id="wn" maxLength={500} value={f.note} onChange={set('note')} /></div>
       <div className="field"><label>Wie wichtig?</label>
         <div className="row">{[1, 2, 3].map((n) => <button key={n} type="button" className="chip" aria-pressed={f.priority === n} onClick={() => setF({ ...f, priority: n })}>{'★'.repeat(n)}</button>)}</div></div>
@@ -78,7 +81,7 @@ export function WishesPage() {
       {visible && wishes?.length === 0 && <p className="hint">{mine ? 'Noch nichts auf deiner Liste.' : 'Noch keine Wünsche.'}</p>}
       {wishes?.map((w) => (
         <div key={w.id} className="card wish">
-          <div className="sw" style={{ background: w.image_url ? `center/cover url("${w.image_url.replace(/"/g, '%22')}")` : member.color + '55' }} />
+          <WishIcon title={w.title} />
           <div>
             <div className="t">{w.title} <span className="stars" aria-label={`Wichtigkeit ${w.priority} von 3`}>{'★'.repeat(w.priority)}</span></div>
             <div className="m">{w.url ? <a href={w.url} target="_blank" rel="noopener noreferrer">{hostOf(w.url)}</a> : 'ohne Link'}{w.note ? ` · ${w.note}` : ''}</div>
