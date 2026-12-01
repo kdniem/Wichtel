@@ -66,7 +66,8 @@ const MESSAGES: Record<string, string> = {
   name_taken: 'Diesen Namen gibt es in der Familie schon.',
   member_not_found: 'Person nicht gefunden.',
   wrong_pin: 'Falsche PIN.',
-  locked: 'Zu viele Versuche. Bitte warte 15 Minuten.',
+  locked: 'Zu viele Versuche. Bitte warte eine Weile oder bitte die Admin, deine PIN zurückzusetzen.',
+  rate_limited: 'Gerade ist viel los. Bitte versuch es in einer Stunde nochmal.',
   wish_not_found: 'Wunsch nicht gefunden.',
   too_many_wishes: 'Maximal 50 Wünsche pro Person.',
   own_wish: 'Eigene Wünsche kannst du nicht reservieren.',
@@ -138,12 +139,11 @@ export const api = {
 
   async generateAvatar(token: string, image: Blob): Promise<string> {
     const form = new FormData();
-    form.append('token', token);
     form.append('image', image, 'foto.jpg');
     let res: Response;
     try {
       res = await fetch(`${SUPABASE_URL}/functions/v1/generate-avatar`, {
-        method: 'POST', body: form, headers: { apikey: KEY },
+        method: 'POST', body: form, headers: { apikey: KEY, 'x-wichtel-token': token },
       });
     } catch {
       throw new ApiError('avatar_failed');
@@ -153,10 +153,10 @@ export const api = {
     return body.avatar_path as string;
   },
 
-  async linkPreview(url: string): Promise<{ title?: string; image?: string; price?: number } | null> {
+  async linkPreview(token: string, url: string): Promise<{ title?: string; image?: string; price?: number } | null> {
     try {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/link-preview`, {
-        method: 'POST', headers: { 'content-type': 'application/json', apikey: KEY },
+        method: 'POST', headers: { 'content-type': 'application/json', apikey: KEY, 'x-wichtel-token': token },
         body: JSON.stringify({ url }),
       });
       if (!res.ok) return null;

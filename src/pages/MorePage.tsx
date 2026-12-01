@@ -36,7 +36,7 @@ export function MorePage() {
     <div className="stack">
       <h2>Familie einladen</h2>
       <div className="card">
-        <p className="hint">Wer diesen Link hat, kann beitreten. Zum Anmelden braucht man danach Name und PIN.</p>
+        <p className="hint">Wer diesen Link hat, kann beitreten und sieht alle Wunschlisten. Teile ihn nur in der Familie, zum Beispiel per Familiengruppe.</p>
         <div className="share">{url}</div>
         <p className="hint" style={{ marginTop: 8 }}>Code: <b>{slug}</b></p>
         {qr && <img className="qr" src={qr} alt="QR-Code zum Familienlink" />}

@@ -58,13 +58,13 @@ export function DrawPage() {
         <>
           <Reveal onOpen={() => {}} />
           {me.is_admin && (
-            <div className="card"><b>Admin</b><p className="hint">Du siehst nicht, wer wen gezogen hat. Nur neu auslosen, wenn wirklich nötig: alle bisherigen Paarungen werden verworfen.</p>
+            <div className="card"><b>Admin</b><p className="hint">Die Paarungen siehst du in der App nicht. Ein PIN-Reset würde dir den Zugang zu einem fremden Konto geben, die Person merkt das sofort, weil sie abgemeldet wird. Nur neu auslosen, wenn wirklich nötig: alle bisherigen Paarungen werden verworfen.</p>
               <button className="btn ghost" disabled={busy} onClick={() => { if (confirm('Wirklich neu auslosen? Die bisherigen Paarungen gehen verloren.')) void run(() => api.resetDraw(token)).then(() => toast('Auslosung zurückgesetzt')); }}>Auslosung zurücksetzen</button></div>
           )}
         </>
       ) : me.is_admin ? (
         <>
-          <p className="hint">{family.members.length} Personen dabei. Die Auslosung ist geheim: auch du siehst nur deine eigene Person.</p>
+          <p className="hint">{family.members.length} Personen dabei. In der App siehst du nur deine eigene Person, nicht die Paarungen der anderen.</p>
           <div className="card">
             <h3>Wer soll sich nicht ziehen?</h3>
             <p className="hint">Zum Beispiel Paare. Die Regel gilt in beide Richtungen.</p>

@@ -41,7 +41,7 @@ export function StagePage() {
       <div className="card" style={{ marginTop: 10 }}>
         <b>{me.avatar_path ? 'Du stehst auf der Bühne' : 'Dein Platz ist noch leer'}</b>
         <div className="hint">{busy ? 'Wird geformt … das dauert etwa eine halbe Minute.' : me.avatar_path ? 'Neues Foto? Einfach nochmal hochladen.' : 'Lade ein Foto hoch, die KI macht daraus deine Big-Head-Figur.'}</div>
-        <div className="hint" style={{ marginTop: 4 }}>Das Foto wird nicht gespeichert.</div>
+        <div className="hint" style={{ marginTop: 4 }}>Das Foto wird nur für die Bearbeitung an OpenAI geschickt und von uns nicht gespeichert. Nimm nur Fotos von dir selbst.</div>
       </div>
       <input ref={file} type="file" accept="image/*" hidden onChange={(e) => void upload(e.target.files?.[0])} />
       <button className={'btn' + (me.avatar_path ? ' ghost' : '')} disabled={busy} onClick={() => file.current?.click()}>

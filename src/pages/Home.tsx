@@ -8,7 +8,7 @@ export function Home() {
   const last = rememberedFamily();
   const go = (e: React.FormEvent) => {
     e.preventDefault();
-    const m = code.trim().match(/([a-z]+-[a-z0-9]{6})\/?$/i);
+    const m = code.trim().match(/([a-z]+-[a-z0-9]{6,})\/?$/i);
     if (m) nav(`/f/${m[1].toLowerCase()}`);
   };
   return (
