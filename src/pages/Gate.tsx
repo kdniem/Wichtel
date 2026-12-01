@@ -36,7 +36,7 @@ function Login({ slug, onDone }: { slug: string; onDone: () => void }) {
       <h1 style={{ marginTop: 24 }}>{fam.name}</h1>
       {!pick && !joining && (<>
         <p className="hint">Wer bist du?</p>
-        {fam.members.map((m) => <button key={m.id} className="person" onClick={() => { setErr(''); setPick(m.id); }}><MiniFigure m={m} /><b>{m.name}</b></button>)}
+        {fam.members.map((m) => <button key={m.id} className="person" onClick={() => { setErr(''); setPick(m.id); }}><MiniFigure m={m} /><b>{m.name}</b>{m.is_admin && <span className="badge">Admin</span>}</button>)}
         {fam.draw_status === 'open'
           ? <button className="btn ghost" style={{ marginTop: 8 }} onClick={() => { setErr(''); setJoining(true); }}>Ich bin neu hier</button>
           : <p className="hint">Es wurde schon ausgelost, neue Personen können nicht mehr beitreten.</p>}

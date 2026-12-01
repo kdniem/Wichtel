@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, ApiError, type Wish } from '../lib/api';
 import { useSession } from '../ctx';
 import { formatPrice, hostOf, normalizeUrl, parsePrice } from '../lib/util';
+import { canSeeWishes } from '../lib/visibility';
 
 const emptyForm = { id: '', title: '', price: '', url: '', note: '', image: '', priority: 2 };
 
@@ -42,7 +43,8 @@ export function WishesPage() {
   const member = ov.family.members.find((m) => m.id === memberId);
   const mine = memberId === ov.me.id;
 
-  const load = useCallback(async () => { try { setWishes(await api.listWishes(token, memberId)); } catch { setWishes([]); } }, [token, memberId]);
+  const visible = canSeeWishes(ov, memberId);
+  const load = useCallback(async () => { if (!visible) { setWishes([]); return; } try { setWishes(await api.listWishes(token, memberId)); } catch { setWishes([]); } }, [token, memberId, visible]);
   useEffect(() => { setWishes(null); setForm(null); void load(); }, [load]);
 
   if (!member) return <p className="hint">Person nicht gefunden.</p>;
@@ -61,18 +63,19 @@ export function WishesPage() {
   return (
     <div>
       <div className="chips" role="group" aria-label="Person">
-        {ov.family.members.map((m) => (
+        {ov.family.members.filter((m) => canSeeWishes(ov, m.id)).map((m) => (
           <button key={m.id} className="chip" aria-pressed={m.id === memberId} onClick={() => nav(`/f/${slug}/w/${m.id}`)}>
-            <span className="dot" style={{ background: m.color }} />{m.id === ov.me.id ? 'Ich' : m.name}
+            <span className="dot" style={{ background: m.color }} />{m.id === ov.me.id ? 'Ich' : m.name}{m.is_admin && <span className="badge">Admin</span>}
           </button>
         ))}
       </div>
-      <h2>{mine ? 'Meine Wünsche' : `Wünsche von ${member.name}`}</h2>
+      <h2>{mine ? 'Meine Wünsche' : `Wünsche von ${member.name}`} {member.is_admin && <span className="badge">Admin</span>}</h2>
+      {!visible && <div className="card"><b>Diese Liste ist verborgen</b><p className="hint" style={{ marginBottom: 0 }}>In dieser Gruppe siehst du nur die Wünsche deiner Wichtelperson. Die Admin hat das so eingestellt.</p></div>}
       <p className="hint">{mine ? 'Was andere reservieren, siehst du nicht. Überraschung bleibt Überraschung.' : `Reserviere, damit nichts doppelt kommt.${budget != null && sum > 0 ? ` Summe ${formatPrice(sum)}, Budget ${formatPrice(budget)}.` : ''}`}</p>
       {mine && !form && <button className="btn" style={{ marginBottom: 14 }} onClick={() => setForm({ ...emptyForm })}>Wunsch hinzufügen</button>}
       {form && <WishForm token={token} initial={form} onSave={save} onCancel={() => setForm(null)} />}
-      {wishes === null && <div className="loading">Lade …</div>}
-      {wishes?.length === 0 && <p className="hint">{mine ? 'Noch nichts auf deiner Liste.' : 'Noch keine Wünsche.'}</p>}
+      {visible && wishes === null && <div className="loading">Lade …</div>}
+      {visible && wishes?.length === 0 && <p className="hint">{mine ? 'Noch nichts auf deiner Liste.' : 'Noch keine Wünsche.'}</p>}
       {wishes?.map((w) => (
         <div key={w.id} className="card wish">
           <div className="sw" style={{ background: w.image_url ? `center/cover url("${w.image_url.replace(/"/g, '%22')}")` : member.color + '55' }} />

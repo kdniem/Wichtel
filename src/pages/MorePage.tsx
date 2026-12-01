@@ -18,6 +18,7 @@ export function MorePage() {
   const [name, setName] = useState(family.name);
   const [budget, setBudget] = useState(family.budget_cents != null ? String(family.budget_cents / 100).replace('.', ',') : '');
   const [date, setDate] = useState(family.exchange_date ?? '');
+  const [vis, setVis] = useState<'all' | 'receiver'>(family.wish_visibility);
   const [pins, setPins] = useState({ old: '', next: '' });
   const [err, setErr] = useState('');
 
@@ -61,16 +62,23 @@ export function MorePage() {
 
       {me.is_admin && (<>
         <h2>Einstellungen</h2>
-        <form className="card" onSubmit={(e) => { e.preventDefault(); void attempt(() => api.updateFamily(token, name, parsePrice(budget), date || null), 'Gespeichert'); }}>
+        <form className="card" onSubmit={(e) => { e.preventDefault(); void attempt(() => api.updateFamily(token, name, parsePrice(budget), date || null, vis), 'Gespeichert'); }}>
           <div className="field"><label htmlFor="sn">Name der Familie</label><input id="sn" required value={name} onChange={(e) => setName(e.target.value)} /></div>
           <div className="field"><label htmlFor="sb">Budget in €</label><input id="sb" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} /></div>
           <div className="field"><label htmlFor="sd">Bescherung am</label><input id="sd" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+          <div className="field"><label htmlFor="sv">Wer sieht welche Wünsche?</label>
+            <select id="sv" value={vis} onChange={(e) => setVis(e.target.value as 'all' | 'receiver')}>
+              <option value="all">Alle sehen alle Wunschlisten</option>
+              <option value="receiver">Nur die Wünsche der gezogenen Person</option>
+            </select>
+            <span className="hint">{vis === 'all' ? 'Jede Person kann jede Liste ansehen und Geschenke reservieren.' : 'Jede Person sieht nur die eigene Liste und nach der Auslosung die Liste ihrer Wichtelperson. Auch du als Admin.'}</span>
+          </div>
           <button className="btn">Speichern</button>
         </form>
         <h3>Mitglieder</h3>
         {family.members.map((m) => (
           <div key={m.id} className="card row" style={{ justifyContent: 'space-between' }}>
-            <span className="row"><MiniFigure m={m} size={36} /><b>{m.name}</b></span>
+            <span className="row"><MiniFigure m={m} size={36} /><b>{m.name}</b>{m.is_admin && <span className="badge">Admin</span>}</span>
             {m.id !== me.id && (
               <span className="row">
                 <button className="btn ghost small" onClick={() => { const p = prompt(`Neue PIN für ${m.name} (4 Ziffern):`); if (p) void attempt(() => api.adminResetPin(token, m.id, p), 'PIN gesetzt'); }}>PIN</button>
