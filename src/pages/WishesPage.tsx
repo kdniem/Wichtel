@@ -6,12 +6,12 @@ import { formatPrice, hostOf, normalizeUrl, parsePrice } from '../lib/util';
 
 const emptyForm = { id: '', title: '', price: '', url: '', note: '', image: '', priority: 2 };
 
-function WishForm({ initial, onSave, onCancel }: { initial: typeof emptyForm; onSave: (f: typeof emptyForm) => Promise<void>; onCancel: () => void }) {
+function WishForm({ token, initial, onSave, onCancel }: { token: string; initial: typeof emptyForm; onSave: (f: typeof emptyForm) => Promise<void>; onCancel: () => void }) {
   const [f, setF] = useState(initial); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   const preview = async () => {
     const u = normalizeUrl(f.url); if (!u) return;
-    const p = await api.linkPreview(u);
+    const p = await api.linkPreview(token, u);
     if (p) setF((cur) => ({ ...cur, url: u, title: cur.title || p.title || '', image: cur.image || p.image || '', price: cur.price || (p.price != null ? String(p.price).replace('.', ',') : '') }));
   };
   const submit = async (e: React.FormEvent) => {
@@ -70,7 +70,7 @@ export function WishesPage() {
       <h2>{mine ? 'Meine Wünsche' : `Wünsche von ${member.name}`}</h2>
       <p className="hint">{mine ? 'Was andere reservieren, siehst du nicht. Überraschung bleibt Überraschung.' : `Reserviere, damit nichts doppelt kommt.${budget != null && sum > 0 ? ` Summe ${formatPrice(sum)}, Budget ${formatPrice(budget)}.` : ''}`}</p>
       {mine && !form && <button className="btn" style={{ marginBottom: 14 }} onClick={() => setForm({ ...emptyForm })}>Wunsch hinzufügen</button>}
-      {form && <WishForm initial={form} onSave={save} onCancel={() => setForm(null)} />}
+      {form && <WishForm token={token} initial={form} onSave={save} onCancel={() => setForm(null)} />}
       {wishes === null && <div className="loading">Lade …</div>}
       {wishes?.length === 0 && <p className="hint">{mine ? 'Noch nichts auf deiner Liste.' : 'Noch keine Wünsche.'}</p>}
       {wishes?.map((w) => (

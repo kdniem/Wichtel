@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api, ApiError, type Family, type Overview } from '../lib/api';
 import { clearSession, loadSession, saveSession } from '../lib/session';
 import { SessionCtx } from '../ctx';
@@ -68,6 +68,7 @@ function Login({ slug, onDone }: { slug: string; onDone: () => void }) {
 export function Gate() {
   const { slug = '' } = useParams();
   const nav = useNavigate();
+  const { pathname } = useLocation();
   const [session, setSession] = useState(() => loadSession(slug));
   const [ov, setOv] = useState<Overview | null>(null);
   const [msg, setMsg] = useState('');
@@ -78,7 +79,15 @@ export function Gate() {
     try { setOv(await api.overview(session.token)); }
     catch (e) { if (e instanceof ApiError && e.code === 'invalid_session') { clearSession(slug); setSession(null); setOv(null); } }
   }, [session, slug]);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh, pathname]);
+  // Aktuell bleiben: wenn andere beitreten, Wünsche pflegen oder auslosen
+  useEffect(() => {
+    if (!session) return;
+    const tick = () => { if (document.visibilityState === 'visible') void refresh(); };
+    const id = setInterval(tick, 30_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
+  }, [session, refresh]);
 
   const logout = useCallback(() => { if (session) void api.logout(session.token).catch(() => {}); clearSession(slug); setSession(null); setOv(null); nav(`/f/${slug}`); }, [session, slug, nav]);
 
