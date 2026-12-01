@@ -4,6 +4,7 @@ import { api, ApiError } from '../lib/api';
 import { useSession } from '../ctx';
 import { Stage } from '../components/Stage';
 import { downscale, formatPrice } from '../lib/util';
+import { AVATARS_ENABLED } from '../lib/features';
 
 export function StagePage() {
   const { slug, token, ov, refresh, toast } = useSession();
@@ -38,6 +39,8 @@ export function StagePage() {
           <span className="hint">Wünsche ›</span>
         </button>
       )}
+      {AVATARS_ENABLED && (
+        <>
       <div className="card" style={{ marginTop: 10 }}>
         <b>{me.avatar_path ? 'Du stehst auf der Bühne' : 'Dein Platz ist noch leer'}</b>
         <div className="hint">{busy ? 'Wird geformt … das dauert etwa eine halbe Minute.' : me.avatar_path ? 'Neues Foto? Einfach nochmal hochladen.' : 'Lade ein Foto hoch, die KI macht daraus deine Big-Head-Figur.'}</div>
@@ -48,6 +51,8 @@ export function StagePage() {
         {busy ? 'Einen Moment …' : me.avatar_path ? 'Avatar neu erstellen' : 'Foto hochladen'}
       </button>
       {err && <p className="err" role="alert">{err}</p>}
+        </>
+      )}
       <p className="hint" style={{ marginTop: 12 }}>Tippe auf eine Figur, um ihre Wunschliste zu sehen.</p>
     </div>
   );
