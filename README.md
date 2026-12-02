@@ -10,9 +10,11 @@ Wichteln für die Familie, ganz ohne Anmeldung. Eine Person gründet die Familie
   - `migrations/0002_rpc.sql`: alle Funktionen als `SECURITY DEFINER`-RPCs, geprüft per Sitzungs-Token (nur der SHA-256-Hash liegt in der DB, PINs als bcrypt)
   - `functions/generate-avatar`: Foto an OpenAI (Bildbearbeitung), Ergebnis in den Storage-Bucket `avatars`. Das Foto wird nicht gespeichert.
   - `functions/link-preview`: Titel, Bild und Preis aus einem Wunsch-Link
+  - `migrations/0004_wish_visibility.sql`: Einstellung für die Admin, ob alle alle Wunschlisten sehen oder nur die der gezogenen Person (in der Datenbank erzwungen)
   - `migrations/0003_hardening.sql`: Rate-Limits, längere Codes, eskalierende PIN-Sperre, Avatar-Kostenbremse
   - `tests/draw_test.sql`: prüft Login, Reservierung (für den Besitzer unsichtbar), Rechte und 300 Auslosungen mit Ausschlüssen
   - `tests/hardening_test.sql`: prüft Sperren, Limits und Constraints
+  - `tests/visibility_test.sql`: prüft die Sichtbarkeit der Wunschlisten, auch für die Admin
 
 ## Entwickeln
 
@@ -24,7 +26,7 @@ npm run dev
 
 ## Einrichtung
 
-1. Supabase-Projekt anlegen, Migrationen `0001` bis `0003` ausführen.
+1. Supabase-Projekt anlegen, Migrationen `0001` bis `0004` ausführen.
 2. Edge Functions deployen (`supabase functions deploy generate-avatar link-preview --no-verify-jwt`).
 3. KI-Avatare sind standardmäßig aus (Foto-Upload im Frontend ausgeblendet). Zum Einschalten `VITE_AVATARS=on` im Build setzen und den OpenAI-Key als Secret setzen: `supabase secrets set OPENAI_API_KEY=...` (optional `OPENAI_IMAGE_MODEL`). Ohne Key zeigt die App eine Platzhalterfigur und eine freundliche Fehlermeldung.
 4. GitHub Pages: Settings, Pages, Source „GitHub Actions“. Der Workflow baut bei jedem Push auf `main`.
@@ -44,7 +46,7 @@ Das Repo und der Publishable Key sind öffentlich, jeder kann jede Funktion dire
 - Links in Wünschen müssen mit `http(s)://` beginnen, Bilder mit `https://` (per Datenbank-Constraint). React escaped alle Ausgaben, die Seite hat eine Content-Security-Policy.
 
 **Was nicht geschützt ist (bewusst so, bitte wissen)**
-- Wer den Familienlink hat, kann beitreten und sieht alle Wunschlisten. Link nur in der Familie teilen.
+- Wer den Familienlink hat, kann beitreten und sieht, je nach Einstellung der Admin, alle Wunschlisten oder nur die seiner gezogenen Person (Einstellung unter „Mehr“, nur für die Admin). Link nur in der Familie teilen.
 - Die Admin kann per PIN-Reset als eine andere Person einsteigen und deren Wichtelkind sehen. Die Person merkt das, weil sie abgemeldet wird. Wer die Datenbank verwaltet, sieht ohnehin alles.
 - Mit dem Familiencode kann jemand die PIN einer Person über Wochen durchprobieren oder sie wiederholt sperren. Die Sperre bremst, verhindert es aber nicht. Wichtig ist deshalb, dass der Link privat bleibt.
 - Wunschbilder werden direkt vom Shop geladen, der Shop sieht die IP. Auf GitHub Pages lassen sich keine Sicherheits-Header setzen (z. B. gegen Einbetten in fremde Seiten).

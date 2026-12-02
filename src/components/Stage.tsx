@@ -109,12 +109,18 @@ export function Stage({ members, meId, onPick }: { members: Member[]; meId: stri
         return row.map((m, i) => {
           const cx = x0 + i * DX, ink = isLight(m.color) ? '#22252A' : '#fff';
           return (
-            <g key={m.id} className="fig" role="button" tabIndex={0} aria-label={`${m.name}${m.id === meId ? ' (du)' : ''}: Wunschliste öffnen`}
+            <g key={m.id} className="fig" role="button" tabIndex={0} aria-label={`${m.name}${m.id === meId ? ' (du)' : ''}${m.is_admin ? ', Admin' : ''}: Wunschliste öffnen`}
               onClick={() => onPick(m)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(m); } }}>
               <rect x={cx - 30} y={top} width={60} height={26} fill={m.color} />
               <ellipse cx={cx} cy={top + 26} rx={30} ry={8} fill={m.color} />
               <ellipse cx={cx} cy={top} rx={30} ry={8} fill={shade(m.color, 0.28)} />
               <text x={cx} y={top + 22} textAnchor="middle" fontSize={12} fontWeight={700} fill={ink}>{m.name.length > 9 ? m.name.slice(0, 8) + '…' : m.name}</text>
+              {m.is_admin && (
+                <g aria-hidden="true" transform={`translate(${cx + 28} ${top + 4})`}>
+                  <circle r={9} fill="#E8B04B" stroke="var(--bg)" strokeWidth={2} />
+                  <path d="M-5.5 3.5L-6 -2.5L-2.8 0.2L0 -4L2.8 0.2L6 -2.5L5.5 3.5Z" fill="#22252A" />
+                </g>
+              )}
               <g style={{ animation: `hop .7s ${(r * COLS + i) * 0.08}s both cubic-bezier(.3,1.4,.5,1)` }}>
                 <Figure m={m} cx={cx} by={top + 3} s={3} hat={XMAS} />
               </g>

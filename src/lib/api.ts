@@ -23,6 +23,7 @@ export type Family = {
   budget_cents: number | null;
   exchange_date: string | null;
   draw_status: 'open' | 'drawn';
+  wish_visibility: 'all' | 'receiver';
   members: Member[];
 };
 
@@ -69,6 +70,8 @@ const MESSAGES: Record<string, string> = {
   locked: 'Zu viele Versuche. Bitte warte eine Weile oder bitte die Admin, deine PIN zurückzusetzen.',
   rate_limited: 'Gerade ist viel los. Bitte versuch es in einer Stunde nochmal.',
   wish_not_found: 'Wunsch nicht gefunden.',
+  wishes_hidden: 'Diese Wünsche siehst du nicht. Du siehst nur die Wünsche deiner Wichtelperson.',
+  invalid_setting: 'Ungültige Einstellung.',
   too_many_wishes: 'Maximal 50 Wünsche pro Person.',
   own_wish: 'Eigene Wünsche kannst du nicht reservieren.',
   already_reserved: 'Das besorgt schon jemand anderes.',
@@ -124,8 +127,8 @@ export const api = {
   deleteWish: (token: string, id: string) => rpc<void>('delete_wish', { p_token: token, p_id: id }),
   toggleReservation: (token: string, wishId: string) =>
     rpc<boolean>('toggle_reservation', { p_token: token, p_wish_id: wishId }),
-  updateFamily: (token: string, name: string, budgetCents: number | null, date: string | null) =>
-    rpc<void>('update_family', { p_token: token, p_name: name, p_budget_cents: budgetCents, p_exchange_date: date }),
+  updateFamily: (token: string, name: string, budgetCents: number | null, date: string | null, visibility: 'all' | 'receiver') =>
+    rpc<void>('update_family', { p_token: token, p_name: name, p_budget_cents: budgetCents, p_exchange_date: date, p_wish_visibility: visibility }),
   setExclusions: (token: string, pairs: [string, string][]) =>
     rpc<void>('set_exclusions', { p_token: token, p_pairs: pairs }),
   runDraw: (token: string) => rpc<{ ok: true }>('run_draw', { p_token: token }),

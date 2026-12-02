@@ -17,6 +17,7 @@ export function Home() {
       <p className="hint">Gründe eine Familie, teile den Link, sammelt Wünsche und lost aus. Jeder bekommt einen Big-Head-Avatar aus einem Foto.</p>
       <Link to="/neu" className="btn" style={{ textDecoration: 'none' }}>Neue Familie gründen</Link>
       {last && <Link to={`/f/${last}`} className="btn ghost" style={{ textDecoration: 'none' }}>Zurück zu meiner Familie</Link>}
+      <Link to="/hallo?weiter=/" className="btn ghost" style={{ textDecoration: 'none' }}>So funktioniert’s</Link>
       <form onSubmit={go} className="card" style={{ marginTop: 24 }}>
         <div className="field"><label htmlFor="code">Familiencode oder Link</label>
           <input id="code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="z. B. tanne-k7x9q2" autoCapitalize="none" autoCorrect="off" /></div>

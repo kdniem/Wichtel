@@ -6,6 +6,7 @@ import { StagePage } from './pages/StagePage';
 import { WishesPage } from './pages/WishesPage';
 import { DrawPage } from './pages/DrawPage';
 import { MorePage } from './pages/MorePage';
+import { Onboarding } from './pages/Onboarding';
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/neu" element={<CreateFamily />} />
+        <Route path="/hallo" element={<Onboarding />} />
         <Route path="/f/:slug" element={<Gate />}>
           <Route index element={<StagePage />} />
           <Route path="w/:memberId" element={<WishesPage />} />

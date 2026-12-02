@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { isOnboarded } from '../lib/onboarding';
 import { api, ApiError, type Family, type Overview } from '../lib/api';
 import { clearSession, loadSession, saveSession } from '../lib/session';
 import { SessionCtx } from '../ctx';
@@ -36,7 +37,7 @@ function Login({ slug, onDone }: { slug: string; onDone: () => void }) {
       <h1 style={{ marginTop: 24 }}>{fam.name}</h1>
       {!pick && !joining && (<>
         <p className="hint">Wer bist du?</p>
-        {fam.members.map((m) => <button key={m.id} className="person" onClick={() => { setErr(''); setPick(m.id); }}><MiniFigure m={m} /><b>{m.name}</b></button>)}
+        {fam.members.map((m) => <button key={m.id} className="person" onClick={() => { setErr(''); setPick(m.id); }}><MiniFigure m={m} /><b>{m.name}</b>{m.is_admin && <span className="badge">Admin</span>}</button>)}
         {fam.draw_status === 'open'
           ? <button className="btn ghost" style={{ marginTop: 8 }} onClick={() => { setErr(''); setJoining(true); }}>Ich bin neu hier</button>
           : <p className="hint">Es wurde schon ausgelost, neue Personen können nicht mehr beitreten.</p>}
@@ -93,6 +94,7 @@ export function Gate() {
 
   if (!session) return <Login slug={slug} onDone={() => setSession(loadSession(slug))} />;
   if (!ov) return <div className="shell"><div className="page"><div className="loading">Lade …</div></div></div>;
+  if (!isOnboarded()) return <Navigate to={`/hallo?weiter=${encodeURIComponent(pathname)}`} replace />;
   const days = daysUntil(ov.family.exchange_date);
   return (
     <SessionCtx.Provider value={{ slug, token: session.token, ov, refresh, logout, toast }}>

@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, ApiError, type Wish } from '../lib/api';
 import { useSession } from '../ctx';
 import { formatPrice, hostOf, normalizeUrl, parsePrice } from '../lib/util';
+import { canSeeWishes } from '../lib/visibility';
+import { WishIcon } from '../components/WishIcon';
 
 const emptyForm = { id: '', title: '', price: '', url: '', note: '', image: '', priority: 2 };
 
@@ -12,7 +14,7 @@ function WishForm({ token, initial, onSave, onCancel }: { token: string; initial
   const preview = async () => {
     const u = normalizeUrl(f.url); if (!u) return;
     const p = await api.linkPreview(token, u);
-    if (p) setF((cur) => ({ ...cur, url: u, title: cur.title || p.title || '', image: cur.image || p.image || '', price: cur.price || (p.price != null ? String(p.price).replace('.', ',') : '') }));
+    if (p) setF((cur) => ({ ...cur, url: u, title: cur.title || p.title || '', price: cur.price || (p.price != null ? String(p.price).replace('.', ',') : '') }));
   };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr('');
@@ -20,9 +22,11 @@ function WishForm({ token, initial, onSave, onCancel }: { token: string; initial
   };
   return (
     <form className="card" onSubmit={submit}>
+      <div className="field"><label htmlFor="wt">Name des Wunsches</label>
+        <div className="row"><WishIcon title={f.title} /><input id="wt" required maxLength={120} value={f.title} onChange={set('title')} placeholder="z. B. Kopfhörer" autoFocus /></div>
+        <span className="hint">Das Symbol ergibt sich aus dem Namen.</span></div>
       <div className="field"><label htmlFor="wu">Link (optional)</label><input id="wu" inputMode="url" value={f.url} onChange={set('url')} onBlur={() => void preview()} placeholder="https://…" autoCapitalize="none" /></div>
-      <div className="field"><label htmlFor="wt">Was wünschst du dir?</label><input id="wt" required maxLength={120} value={f.title} onChange={set('title')} /></div>
-      <div className="field"><label htmlFor="wp">Preis in € (optional)</label><input id="wp" inputMode="decimal" value={f.price} onChange={set('price')} /></div>
+      <div className="field"><label htmlFor="wp">Preis in € (optional)</label><input id="wp" inputMode="decimal" value={f.price} onChange={set('price')} placeholder="z. B. 29,90" /></div>
       <div className="field"><label htmlFor="wn">Notiz (Größe, Farbe …)</label><input id="wn" maxLength={500} value={f.note} onChange={set('note')} /></div>
       <div className="field"><label>Wie wichtig?</label>
         <div className="row">{[1, 2, 3].map((n) => <button key={n} type="button" className="chip" aria-pressed={f.priority === n} onClick={() => setF({ ...f, priority: n })}>{'★'.repeat(n)}</button>)}</div></div>
@@ -42,7 +46,8 @@ export function WishesPage() {
   const member = ov.family.members.find((m) => m.id === memberId);
   const mine = memberId === ov.me.id;
 
-  const load = useCallback(async () => { try { setWishes(await api.listWishes(token, memberId)); } catch { setWishes([]); } }, [token, memberId]);
+  const visible = canSeeWishes(ov, memberId);
+  const load = useCallback(async () => { if (!visible) { setWishes([]); return; } try { setWishes(await api.listWishes(token, memberId)); } catch { setWishes([]); } }, [token, memberId, visible]);
   useEffect(() => { setWishes(null); setForm(null); void load(); }, [load]);
 
   if (!member) return <p className="hint">Person nicht gefunden.</p>;
@@ -61,21 +66,22 @@ export function WishesPage() {
   return (
     <div>
       <div className="chips" role="group" aria-label="Person">
-        {ov.family.members.map((m) => (
+        {ov.family.members.filter((m) => canSeeWishes(ov, m.id)).map((m) => (
           <button key={m.id} className="chip" aria-pressed={m.id === memberId} onClick={() => nav(`/f/${slug}/w/${m.id}`)}>
-            <span className="dot" style={{ background: m.color }} />{m.id === ov.me.id ? 'Ich' : m.name}
+            <span className="dot" style={{ background: m.color }} />{m.id === ov.me.id ? 'Ich' : m.name}{m.is_admin && <span className="badge">Admin</span>}
           </button>
         ))}
       </div>
-      <h2>{mine ? 'Meine Wünsche' : `Wünsche von ${member.name}`}</h2>
+      <h2>{mine ? 'Meine Wünsche' : `Wünsche von ${member.name}`} {member.is_admin && <span className="badge">Admin</span>}</h2>
+      {!visible && <div className="card"><b>Diese Liste ist verborgen</b><p className="hint" style={{ marginBottom: 0 }}>In dieser Gruppe siehst du nur die Wünsche deiner Wichtelperson. Die Admin hat das so eingestellt.</p></div>}
       <p className="hint">{mine ? 'Was andere reservieren, siehst du nicht. Überraschung bleibt Überraschung.' : `Reserviere, damit nichts doppelt kommt.${budget != null && sum > 0 ? ` Summe ${formatPrice(sum)}, Budget ${formatPrice(budget)}.` : ''}`}</p>
       {mine && !form && <button className="btn" style={{ marginBottom: 14 }} onClick={() => setForm({ ...emptyForm })}>Wunsch hinzufügen</button>}
       {form && <WishForm token={token} initial={form} onSave={save} onCancel={() => setForm(null)} />}
-      {wishes === null && <div className="loading">Lade …</div>}
-      {wishes?.length === 0 && <p className="hint">{mine ? 'Noch nichts auf deiner Liste.' : 'Noch keine Wünsche.'}</p>}
+      {visible && wishes === null && <div className="loading">Lade …</div>}
+      {visible && wishes?.length === 0 && <p className="hint">{mine ? 'Noch nichts auf deiner Liste.' : 'Noch keine Wünsche.'}</p>}
       {wishes?.map((w) => (
         <div key={w.id} className="card wish">
-          <div className="sw" style={{ background: w.image_url ? `center/cover url("${w.image_url.replace(/"/g, '%22')}")` : member.color + '55' }} />
+          <WishIcon title={w.title} />
           <div>
             <div className="t">{w.title} <span className="stars" aria-label={`Wichtigkeit ${w.priority} von 3`}>{'★'.repeat(w.priority)}</span></div>
             <div className="m">{w.url ? <a href={w.url} target="_blank" rel="noopener noreferrer">{hostOf(w.url)}</a> : 'ohne Link'}{w.note ? ` · ${w.note}` : ''}</div>

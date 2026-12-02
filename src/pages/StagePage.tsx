@@ -5,6 +5,7 @@ import { useSession } from '../ctx';
 import { Stage } from '../components/Stage';
 import { downscale, formatPrice } from '../lib/util';
 import { AVATARS_ENABLED } from '../lib/features';
+import { canSeeWishes } from '../lib/visibility';
 
 export function StagePage() {
   const { slug, token, ov, refresh, toast } = useSession();
@@ -25,12 +26,15 @@ export function StagePage() {
 
   return (
     <div>
-      <Stage members={family.members} meId={me.id} onPick={(m) => nav(`/f/${slug}/w/${m.id}`)} />
+      <Stage members={family.members} meId={me.id} onPick={(m) => (canSeeWishes(ov, m.id) ? nav(`/f/${slug}/w/${m.id}`) : toast(family.draw_status === 'drawn' ? 'Du siehst nur die Wünsche deiner Wichtelperson.' : 'Fremde Wünsche siehst du nach der Auslosung, nur die deiner Wichtelperson.'))} />
       <div className="stats">
         <div><b>{family.budget_cents != null ? formatPrice(family.budget_cents) : '–'}</b><span>Budget</span></div>
         <div><b>{ready}/{family.members.length}</b><span>Listen gefüllt</span></div>
         <div><b>{family.draw_status === 'drawn' ? '✓' : 'offen'}</b><span>Auslosung</span></div>
       </div>
+      {family.members.some((m) => m.is_admin) && (
+        <p className="hint" style={{ marginTop: 8 }}>Admin der Gruppe: <span className="badge">{family.members.find((m) => m.is_admin)!.name}</span></p>
+      )}
       {receiver && (
         <button className="card row" style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', width: '100%', display: 'flex', gap: 12, alignItems: 'center', background: 'var(--card)', borderRadius: 20, padding: '14px 16px', marginTop: 10 }}
           onClick={() => nav(`/f/${slug}/w/${receiver.id}`)}>
